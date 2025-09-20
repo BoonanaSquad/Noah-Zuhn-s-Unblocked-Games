@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Noah Zuhn's Unblocked Games</title>
+  <meta name="description" content="Noah Zuhn's Unblocked Games — a curated library of embeddable HTML5 games."/>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#60a5fa; --glass:rgba(255,255,255,0.03);
+      --radius:12px; --gap:16px; font-family:Inter,System-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#071029 0%, #071734 100%); color:#e6eef8; min-height:100vh; padding:28px;}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+    .logo{background:var(--glass);padding:10px;border-radius:10px;display:flex;align-items:center;gap:10px}
+    .logo .mark{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7dd3fc);display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#06202b}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .controls{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+    .search{display:flex;gap:8px;align-items:center;background:var(--card);padding:8px;border-radius:10px;min-width:220px;}
+    .search input{background:transparent;border:0;color:inherit;outline:0;font-size:14px;width:220px}
+    select, button{background:var(--card);border:0;color:inherit;padding:8px 10px;border-radius:8px;font-size:14px}
+    main{margin-top:22px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:8px}
+    .thumb{height:120px;background:#071026;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .title{font-weight:600;font-size:15px}
+    .cat{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:8px}
+    .play{background:linear-gradient(90deg,var(--accent),#38bdf8);color:#06202b;border-radius:8px;padding:8px 10px;border:0;cursor:pointer}
+    .info{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;font-size:12px;color:var(--muted)}
+    footer{margin-top:24px;color:var(--muted);font-size:13px}
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(3,6,12,0.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+    .modal.open{display:flex}
+    .modal-content{width:100%;max-width:1100px;height:80vh;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(2,6,23,0.7);display:flex;flex-direction:column}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#071426;color:var(--muted)}
+    .modal iframe{width:100%;height:100%;border:0;flex:1}
+    @media (max-width:640px){
+      .thumb{height:100px}
+      .modal-content{height:90vh}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="mark">NZ</div>
+      <div>
+        <h1>Noah Zuhn's Unblocked Games</h1>
+        <p class="lead">Curated, embeddable HTML5 games — replace placeholders with your own embeddable game links.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="site controls">
+    <div class="search" role="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2"></circle></svg>
+      <input id="search" placeholder="Search games or tags..." />
+    </div>
+
+    <select id="categoryFilter">
+      <option value="">All categories</option>
+      <option value="Action">Action</option>
+      <option value="Puzzle">Puzzle</option>
+      <option value="Arcade">Arcade</option>
+      <option value="Strategy">Strategy</option>
+    </select>
+
+    <button id="shuffle">Shuffle</button>
+    <div style="margin-left:auto;color:var(--muted);align-self:center;font-size:13px">Hosted by you — edit <code>index.html</code> to add games</div>
+  </section>
+
+  <main>
+    <div class="grid" id="gamesGrid" aria-live="polite"></div>
+
+    <footer>
+      <p>Tip: If a game won’t load, it may block embedding (X-Frame-Options). Use a directly embeddable HTML5 game URL or host the game files you own.</p>
+      <p>© <strong>Noah Zuhn</strong> — built with this template.</p>
+    </footer>
+  </main>
+
+  <!-- Modal for playing -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-content" role="document">
+      <div class="modal-head">
+        <div id="modalTitle">Playing</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="openNew" class="info">Open in new tab</button>
+          <button id="closeModal" class="info">Close</button>
+        </div>
+      </div>
+      <iframe id="gameFrame" src=""></iframe>
+    </div>
+  </div>
+
+<script>
+/* ===== sample game data =====
+   Replace these objects with the games you want.
+   Each game should have:
+   - id: unique string
+   - title: display name
+   - category: category string
+   - url: embeddable URL (must allow iframe embedding)
+   - thumb: thumbnail image URL (optional)
+*/
+const games = [
+  {
+    id: "sample-marble",
+    title: "Marble Run — Demo",
+    category: "Arcade",
+    url: "https://example.com/embed/marble.html", // REPLACE
+    thumb: "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"
+  },
+  {
+    id: "sample-puzzle",
+    title: "Blocky Puzzle",
+    category: "Puzzle",
+    url: "https://example.com/embed/puzzle.html", // REPLACE
+    thumb: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"
+  },
+  {
+    id: "sample-space",
+    title: "Space Shooter",
+    category: "Action",
+    url: "https://example.com/embed/space.html", // REPLACE
+    thumb: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"
+  }
+];
+
+// ---- UI bindings ----
+const grid = document.getElementById('gamesGrid');
+const searchInput = document.getElementById('search');
+const categoryFilter = document.getElementById('categoryFilter');
+const shuffleBtn = document.getElementById('shuffle');
+const modal = document.getElementById('modal');
+const gameFrame = document.getElementById('gameFrame');
+const modalTitle = document.getElementById('modalTitle');
+const closeModal = document.getElementById('closeModal');
+const openNew = document.getElementById('openNew');
+
+let currentGame = null;
+
+function render(list){
+  grid.innerHTML = '';
+  if(list.length === 0){
+    grid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);padding:20px;background:var(--card);border-radius:10px">No games found.</div>';
+    return;
+  }
+  list.forEach(g => {
+    const c = document.createElement('div');
+    c.className = 'card';
+    c.innerHTML = `
+      <div class="thumb">${g.thumb ? `<img alt="${escapeHtml(g.title)}" src="${g.thumb}">` : '<div style="color:var(--muted);font-size:13px">No thumbnail</div>'}</div>
+      <div class="meta">
+        <div>
+          <div class="title">${escapeHtml(g.title)}</div>
+          <div class="cat">${escapeHtml(g.category || '')}</div>
+        </div>
+        <div class="actions">
+          <button class="info" data-id="${g.id}">Info</button>
+          <button class="play" data-id="${g.id}">Play</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(c);
+  });
+}
+
+// simple escaping
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function openGame(id){
+  const g = games.find(x=>x.id===id);
+  if(!g) return alert('Game not found');
+  currentGame = g;
+  modalTitle.textContent = g.title;
+  gameFrame.src = g.url;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden','false');
+}
+
+function closeGame(){
+  modal.classList.remove('open');
+  gameFrame.src = "";
+  modal.setAttribute('aria-hidden','true');
+  currentGame = null;
+}
+
+grid.addEventListener('click', e => {
+  const play = e.target.closest('button.play');
+  const info = e.target.closest('button.info');
+  if(play) openGame(play.dataset.id);
+  if(info) {
+    const g = games.find(x=>x.id===info.dataset.id);
+    alert(`${g.title}\nCategory: ${g.category}\nURL: ${g.url}`);
+  }
+});
+
+searchInput.addEventListener('input', updateFilters);
+categoryFilter.addEventListener('change', updateFilters);
+shuffleBtn.addEventListener('click', () => {
+  // Fisher-Yates shuffle
+  for(let i=games.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [games[i],games[j]]=[games[j],games[i]];
+  }
+  updateFilters();
+});
+
+closeModal.addEventListener('click', closeGame);
+modal.addEventListener('click', e => { if(e.target===modal) closeGame(); });
+openNew.addEventListener('click', () => { if(currentGame) window.open(currentGame.url,'_blank'); });
+
+// filter logic
+function updateFilters(){
+  const q = searchInput.value.trim().toLowerCase();
+  const cat = categoryFilter.value;
+  const filtered = games.filter(g=>{
+    const matchesQ = q === '' || (g.title && g.title.toLowerCase().includes(q)) || (g.category && g.category.toLowerCase().includes(q));
+    const matchesCat = !cat || g.category === cat;
+    return matchesQ && matchesCat;
+  });
+  render(filtered);
+}
+
+// initial render
+updateFilters();
+
+/* ===== Developer notes =====
+ - Replace sample game URLs with real, embeddable HTML5 game URLs you own or have permission to use.
+ - If an embedded game doesn't load, the host may prevent framing (X-Frame-Options or CSP). If so, open in a new tab instead.
+ - To add games, edit the `games` array above or load an external JSON file (fetch).
+ - To publish: push this index.html to a repo and enable GitHub Pages, or deploy to Netlify/Vercel.
+*/
+</script>
+</body>
+</html>
